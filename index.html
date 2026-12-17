@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendria</title>
+  <meta name="description" content="Calendria : réservez vos soins beauté auprès de prestataires indépendantes, près de chez vous.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --ivoire:#FBF8F4; --encre:#2A211D; --accent:#A64B2E; --doux:#6F625A; --ligne:#E6DDD3; --nude:#EFE4DA; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+           background:var(--ivoire); color:var(--encre); font-family:Inter, Helvetica, Arial, sans-serif; }
+    .carte { width:100%; max-width:460px; background:#fff; border:1px solid var(--ligne); border-radius:16px; padding:40px 32px; text-align:center; }
+    .logo { font-family:'Cormorant Garamond', Georgia, serif; font-size:40px; font-weight:600; letter-spacing:0.5px; margin:0 0 24px; }
+    .rond { width:72px; height:72px; border-radius:50%; background:var(--nude); color:var(--accent); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:34px; }
+    h1 { font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size:30px; line-height:1.15; margin:0 0 12px; }
+    p { font-size:15.5px; line-height:1.6; color:var(--doux); margin:0 0 10px; }
+    .pied { margin-top:28px; padding-top:16px; border-top:1px solid var(--ligne); font-size:12.5px; color:var(--doux); }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <div class="logo">Calendria</div>
+    <div class="rond" id="icone" aria-hidden="true">✓</div>
+    <h1 id="titre">Vos rendez-vous beauté, au même endroit</h1>
+    <p id="texte">Réservez vos soins auprès de prestataires indépendantes, près de chez vous. L’application arrive bientôt.</p>
+    <p id="suite"></p>
+    <div class="pied">© Calendria</div>
+  </main>
+  <script>
+    // Supabase renvoie ici après le clic sur le lien du mail.
+    // Les informations arrivent après le « # » de l'adresse ; on ne garde rien.
+    (function () {
+      var params = new URLSearchParams(window.location.hash.slice(1) || window.location.search.slice(1));
+      var titre = document.getElementById('titre');
+      var texte = document.getElementById('texte');
+      var suite = document.getElementById('suite');
+      var icone = document.getElementById('icone');
+
+      if (params.get('error') || params.get('error_code')) {
+        icone.textContent = '!';
+        titre.textContent = 'Ce lien ne fonctionne plus';
+        texte.textContent = 'Il a peut-être déjà été utilisé ou il a expiré.';
+        suite.textContent = 'Retournez dans l’application Calendria et essayez de vous connecter. Si besoin, demandez un nouveau mail de confirmation.';
+      } else if (params.get('type') === 'signup' || params.get('access_token')) {
+        titre.textContent = 'Votre compte est confirmé';
+        texte.textContent = 'Merci ! Votre adresse e-mail est bien vérifiée.';
+        suite.textContent = 'Vous pouvez fermer cette page, retourner dans l’application Calendria et vous connecter.';
+      }
+
+      // On efface les jetons de l'adresse, pour qu'ils ne restent pas dans l'historique.
+      if (window.location.hash || window.location.search) {
+        history.replaceState(null, '', window.location.pathname);
+      }
+    })();
+  </script>
+</body>
+</html>
