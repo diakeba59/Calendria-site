@@ -17,6 +17,12 @@
     .rond { width:72px; height:72px; border-radius:50%; background:var(--nude); color:var(--accent); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:34px; }
     h1 { font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size:30px; line-height:1.15; margin:0 0 12px; }
     p { font-size:15.5px; line-height:1.6; color:var(--doux); margin:0 0 10px; }
+    form { text-align:left; margin-top:18px; display:none; }
+    label { display:block; font-size:13px; font-weight:600; margin:14px 0 6px; }
+    input { width:100%; height:46px; padding:0 14px; border:1px solid var(--ligne); border-radius:10px; font-size:15px; font-family:inherit; background:#fff; color:var(--encre); }
+    button { width:100%; height:48px; margin-top:20px; border:0; border-radius:999px; background:var(--encre); color:#fff; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; }
+    button:disabled { opacity:0.5; }
+    .erreur { color:var(--accent); font-size:13.5px; margin-top:12px; min-height:1em; }
     .pied { margin-top:28px; padding-top:16px; border-top:1px solid var(--ligne); font-size:12.5px; color:var(--doux); }
   </style>
 </head>
@@ -27,6 +33,14 @@
     <h1 id="titre">Vos rendez-vous beauté, au même endroit</h1>
     <p id="texte">Réservez vos soins auprès de prestataires indépendantes, près de chez vous. L’application arrive bientôt.</p>
     <p id="suite"></p>
+    <form id="formulaire" novalidate>
+      <label for="mdp">Nouveau mot de passe</label>
+      <input id="mdp" type="password" autocomplete="new-password" placeholder="8 caractères minimum" required>
+      <label for="mdp2">Confirmez le mot de passe</label>
+      <input id="mdp2" type="password" autocomplete="new-password" required>
+      <div class="erreur" id="erreur" role="alert"></div>
+      <button type="submit" id="valider">Enregistrer</button>
+    </form>
     <div class="pied">© Calendria</div>
   </main>
   <script>
@@ -38,16 +52,67 @@
       var texte = document.getElementById('texte');
       var suite = document.getElementById('suite');
       var icone = document.getElementById('icone');
+      var jeton = params.get('access_token');
 
       if (params.get('error') || params.get('error_code')) {
         icone.textContent = '!';
         titre.textContent = 'Ce lien ne fonctionne plus';
         texte.textContent = 'Il a peut-être déjà été utilisé ou il a expiré.';
         suite.textContent = 'Retournez dans l’application Calendria et essayez de vous connecter. Si besoin, demandez un nouveau mail de confirmation.';
-      } else if (params.get('type') === 'signup' || params.get('access_token')) {
+      } else if (params.get('type') === 'recovery' && jeton) {
+        icone.textContent = '🔑';
+        titre.textContent = 'Choisissez un nouveau mot de passe';
+        texte.textContent = 'Il vous servira à vous connecter dans l’application Calendria.';
+        nouveauMotDePasse(jeton);
+      } else if (params.get('type') === 'signup' || jeton) {
         titre.textContent = 'Votre compte est confirmé';
         texte.textContent = 'Merci ! Votre adresse e-mail est bien vérifiée.';
         suite.textContent = 'Vous pouvez fermer cette page, retourner dans l’application Calendria et vous connecter.';
+      }
+
+      // Mot de passe oublié : on enregistre le nouveau mot de passe auprès de Supabase.
+      // La clé ci-dessous est la clé publique de l'appli (faite pour être visible).
+      function nouveauMotDePasse(jeton) {
+        var SUPABASE = 'https://vmcekrappklfibtuhlll.supabase.co';
+        var CLE = 'sb_publishable_G2oyNUOzFVBKIeJz1pgM-A_zjGeMXmZ';
+        var form = document.getElementById('formulaire');
+        var erreur = document.getElementById('erreur');
+        var bouton = document.getElementById('valider');
+        form.style.display = 'block';
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var mdp = document.getElementById('mdp').value;
+          var mdp2 = document.getElementById('mdp2').value;
+          if (mdp.length < 8) { erreur.textContent = 'Le mot de passe doit faire au moins 8 caractères.'; return; }
+          if (mdp !== mdp2) { erreur.textContent = 'Les deux mots de passe ne sont pas identiques.'; return; }
+          erreur.textContent = '';
+          bouton.disabled = true; bouton.textContent = 'Un instant…';
+          fetch(SUPABASE + '/auth/v1/user', {
+            method: 'PUT',
+            headers: { 'apikey': CLE, 'Authorization': 'Bearer ' + jeton, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: mdp })
+          }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) {
+              if (r.ok) {
+                form.style.display = 'none';
+                icone.textContent = '✓';
+                titre.textContent = 'Mot de passe enregistré';
+                texte.textContent = 'C’est fait ! Votre nouveau mot de passe est actif.';
+                suite.textContent = 'Retournez dans l’application Calendria et connectez-vous avec ce nouveau mot de passe.';
+                return;
+              }
+              var msg = (d && (d.msg || d.message || d.error_description)) || '';
+              if (/different from the old/i.test(msg)) erreur.textContent = 'Choisissez un mot de passe différent de l’ancien.';
+              else if (/weak|characters/i.test(msg)) erreur.textContent = 'Ce mot de passe est trop simple. Essayez-en un plus long.';
+              else if (r.status === 401 || r.status === 403) erreur.textContent = 'Ce lien a expiré. Demandez un nouveau mail depuis l’application.';
+              else erreur.textContent = 'Le mot de passe n’a pas pu être enregistré. Réessayez.';
+              bouton.disabled = false; bouton.textContent = 'Enregistrer';
+            });
+          }).catch(function () {
+            erreur.textContent = 'Pas de connexion internet. Réessayez.';
+            bouton.disabled = false; bouton.textContent = 'Enregistrer';
+          });
+        });
       }
 
       // On efface les jetons de l'adresse, pour qu'ils ne restent pas dans l'historique.
