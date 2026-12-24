@@ -53,18 +53,15 @@
       <p id="presentation"></p>
       <ul id="prestations"></ul>
 
-      <a class="bouton" id="ouvrir" href="#">Réserver dans l’appli Calendria</a>
+      <a class="bouton" id="reserver" href="#">Réserver maintenant</a>
+      <a class="bouton contour" id="ouvrir" href="#">J’ai l’appli Calendria</a>
       <a class="bouton contour" id="telecharger" href="https://calendria.eu">Télécharger Calendria</a>
 
       <div class="code">
         <span style="font-size:13px;color:var(--doux)">Déjà inscrite ? Tapez ce code dans la recherche de l’appli</span>
         <strong id="code"></strong>
       </div>
-      <ol class="etapes">
-        <li>Téléchargez Calendria et créez votre compte.</li>
-        <li>Revenez sur cette page et touchez « Réserver dans l’appli ».</li>
-        <li>Choisissez votre prestation et votre créneau.</li>
-      </ol>
+      <p style="font-size:13px;margin-top:18px">Pas besoin de l’appli : « Réserver maintenant » vous laisse choisir votre prestation et votre créneau ici, après avoir créé votre compte.</p>
     </div>
 
     <div class="pied"><a href="/aide/">Aide</a> · <a href="/confidentialite/">Confidentialité</a></div>
@@ -112,6 +109,7 @@
             li.appendChild(a); li.appendChild(b); $('prestations').appendChild(li);
           });
           $('code').textContent = code.toUpperCase();
+          $('reserver').href = '/reserver/?c=' + encodeURIComponent(code);
           $('ouvrir').href = 'calendria://p/' + code;
           if (APP_STORE) $('telecharger').href = APP_STORE;
           else $('telecharger').textContent = 'Bientôt sur l’App Store';
