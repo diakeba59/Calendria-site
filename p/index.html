@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réserver sur Calendria</title>
+  <meta name="description" content="Réservez avec votre prestataire beauté sur Calendria.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --ivoire:#FBF8F4; --encre:#2A211D; --accent:#A64B2E; --doux:#6F625A; --ligne:#E6DDD3; --nude:#EFE4DA; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+           background:var(--ivoire); color:var(--encre); font-family:Inter, Helvetica, Arial, sans-serif; }
+    .carte { width:100%; max-width:460px; background:#fff; border:1px solid var(--ligne); border-radius:16px; padding:36px 28px; text-align:center; }
+    .logo { font-family:'Cormorant Garamond', Georgia, serif; font-size:34px; font-weight:600; letter-spacing:0.5px; margin:0 0 22px; }
+    .photo { width:104px; height:104px; border-radius:50%; background:var(--nude); color:#7E3A22; display:flex; align-items:center; justify-content:center;
+             margin:0 auto 16px; font-family:'Cormorant Garamond', Georgia, serif; font-size:42px; font-weight:600; object-fit:cover; }
+    h1 { font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size:32px; line-height:1.15; margin:0 0 6px; }
+    .sous { font-size:14px; color:var(--doux); margin:0 0 14px; }
+    p { font-size:15px; line-height:1.6; color:var(--doux); margin:0 0 10px; }
+    ul { list-style:none; padding:0; margin:18px 0 6px; text-align:left; }
+    ul li { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--ligne); font-size:15px; }
+    ul li span:last-child { color:var(--doux); white-space:nowrap; }
+    .bouton { display:block; width:100%; padding:14px; margin-top:14px; border-radius:999px; background:var(--encre); color:#fff; font-size:15px;
+              font-weight:600; text-decoration:none; }
+    .bouton.contour { background:#fff; color:var(--encre); border:1px solid var(--encre); }
+    .code { margin-top:22px; padding:14px; border-radius:12px; background:var(--nude); }
+    .code strong { display:block; font-size:22px; letter-spacing:1px; color:var(--encre); margin-top:4px; }
+    .etapes { text-align:left; font-size:14px; color:var(--doux); line-height:1.6; margin:18px 0 0; padding-left:20px; }
+    .pied { margin-top:26px; padding-top:14px; border-top:1px solid var(--ligne); font-size:12.5px; color:var(--doux); }
+    .pied a { color:var(--doux); }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <div class="logo">Calendria</div>
+
+    <div id="chargement"><p>Chargement de la fiche…</p></div>
+
+    <div id="introuvable" hidden>
+      <h1>Fiche introuvable</h1>
+      <p>Ce lien ne correspond à aucune prestataire en ligne. Elle a peut-être mis son profil en pause.</p>
+      <p>Retrouvez toutes nos prestataires dans l’application Calendria.</p>
+    </div>
+
+    <div id="fiche" hidden>
+      <div id="photo" class="photo" aria-hidden="true"></div>
+      <h1 id="nom"></h1>
+      <div class="sous" id="details"></div>
+      <p id="presentation"></p>
+      <ul id="prestations"></ul>
+
+      <a class="bouton" id="ouvrir" href="#">Réserver dans l’appli Calendria</a>
+      <a class="bouton contour" id="telecharger" href="https://calendria.eu">Télécharger Calendria</a>
+
+      <div class="code">
+        <span style="font-size:13px;color:var(--doux)">Déjà inscrite ? Tapez ce code dans la recherche de l’appli</span>
+        <strong id="code"></strong>
+      </div>
+      <ol class="etapes">
+        <li>Téléchargez Calendria et créez votre compte.</li>
+        <li>Revenez sur cette page et touchez « Réserver dans l’appli ».</li>
+        <li>Choisissez votre prestation et votre créneau.</li>
+      </ol>
+    </div>
+
+    <div class="pied"><a href="/aide/">Aide</a> · <a href="/confidentialite/">Confidentialité</a></div>
+  </main>
+
+  <script>
+    (function () {
+      var SUPABASE = 'https://vmcekrappklfibtuhlll.supabase.co';
+      var CLE = 'sb_publishable_G2oyNUOzFVBKIeJz1pgM-A_zjGeMXmZ'; // clé publique de l'appli (faite pour être visible)
+      var APP_STORE = ''; // lien App Store à ajouter dès que l'appli est publiée
+
+      var code = (new URLSearchParams(location.search).get('c') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+      var $ = function (id) { return document.getElementById(id); };
+      var montrer = function (id) { ['chargement', 'introuvable', 'fiche'].forEach(function (x) { $(x).hidden = x !== id; }); };
+      var duree = function (m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + String(r).padStart(2, '0') : '') : r + ' min'; };
+      var prix = function (p) { return Number(p).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €'; };
+
+      if (!/^([a-z]{1,12}-)?[0-9a-f]{6}$/.test(code)) { montrer('introuvable'); return; }
+
+      fetch(SUPABASE + '/rest/v1/rpc/fiche_publique', {
+        method: 'POST',
+        headers: { apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_code: code })
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (f) {
+          if (!f) { montrer('introuvable'); return; }
+          var nom = f.prenom + (f.initiale ? ' ' + f.initiale.toUpperCase() + '.' : '');
+          document.title = nom + ' sur Calendria';
+          $('nom').textContent = f.nom_commercial || nom;
+          $('details').textContent = [f.nom_commercial ? nom : null, (f.specialites || []).join(' · '), f.ville].filter(Boolean).join(' · ');
+          $('presentation').textContent = f.presentation || '';
+          if (f.photo) {
+            var img = document.createElement('img');
+            img.className = 'photo'; img.alt = 'Photo de ' + nom;
+            img.src = SUPABASE + '/storage/v1/object/public/photos/' + f.photo.split('/').map(encodeURIComponent).join('/');
+            $('photo').replaceWith(img);
+          } else {
+            $('photo').textContent = (f.prenom[0] + (f.initiale || '')).toUpperCase();
+          }
+          (f.prestations || []).forEach(function (s) {
+            var li = document.createElement('li');
+            var a = document.createElement('span'); a.textContent = s.nom;
+            var b = document.createElement('span'); b.textContent = duree(s.duree_min) + ' · ' + prix(s.prix);
+            li.appendChild(a); li.appendChild(b); $('prestations').appendChild(li);
+          });
+          $('code').textContent = code.toUpperCase();
+          $('ouvrir').href = 'calendria://p/' + code;
+          if (APP_STORE) $('telecharger').href = APP_STORE;
+          else $('telecharger').textContent = 'Bientôt sur l’App Store';
+          montrer('fiche');
+        })
+        .catch(function () { montrer('introuvable'); });
+    })();
+  </script>
+</body>
+</html>
