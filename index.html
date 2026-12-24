@@ -64,6 +64,15 @@
         titre.textContent = 'Choisissez un nouveau mot de passe';
         texte.textContent = 'Il vous servira à vous connecter dans l’application Calendria.';
         nouveauMotDePasse(jeton);
+      } else if (params.get('type') === 'email_change' && jeton) {
+        titre.textContent = 'Votre nouvelle adresse est confirmée';
+        texte.textContent = 'Elle remplace l’ancienne pour vous connecter et recevoir nos e-mails.';
+        suite.textContent = 'Vous pouvez fermer cette page et retourner dans l’application Calendria.';
+      } else if (params.get('message') && !jeton) {
+        icone.textContent = '✉️';
+        titre.textContent = 'Plus qu’une étape';
+        texte.textContent = 'Ce lien est validé. Ouvrez aussi le lien envoyé à votre autre adresse e-mail pour terminer le changement.';
+        suite.textContent = 'Vous pouvez ensuite retourner dans l’application Calendria.';
       } else if (params.get('type') === 'signup' || jeton) {
         titre.textContent = 'Votre compte est confirmé';
         texte.textContent = 'Merci ! Votre adresse e-mail est bien vérifiée.';
