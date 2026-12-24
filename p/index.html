@@ -94,6 +94,7 @@
           $('nom').textContent = f.nom_commercial || nom;
           $('details').textContent = [f.nom_commercial ? nom : null, (f.specialites || []).join(' · '), f.ville].filter(Boolean).join(' · ');
           $('presentation').textContent = f.presentation || '';
+          if (f.adresse) { var ad = document.createElement('div'); ad.className = 'sous'; ad.textContent = '📍 ' + f.adresse; $('details').after(ad); }
           if (f.photo) {
             var img = document.createElement('img');
             img.className = 'photo'; img.alt = 'Photo de ' + nom;
