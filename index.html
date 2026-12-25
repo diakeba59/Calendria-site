@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendria</title>
+  <script>
+    // Une simple visite de calendria.eu mène tout de suite à l'accueil de Calendria (/reserver/).
+    // Cette page ne reste visible que pour les liens des mails : confirmation, mot de passe, adresse.
+    if (!window.location.hash && !window.location.search) window.location.replace('/reserver/');
+  </script>
   <meta name="description" content="Calendria : réservez vos soins beauté auprès de prestataires indépendantes, près de chez vous.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
